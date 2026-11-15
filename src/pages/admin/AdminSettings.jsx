@@ -34,7 +34,8 @@ const AdminSettings = () => {
         instant_invoicing: true,
         beta_integrations: false,
         maintenance_mode: false,
-        api_throttle_limit: 1200
+        api_throttle_limit: 1200,
+        default_trial_days: 15
     });
 
     // Broadcast state
@@ -57,7 +58,8 @@ const AdminSettings = () => {
                 instant_invoicing: data.instant_invoicing === 'true' || data.instant_invoicing === true,
                 beta_integrations: data.beta_integrations === 'true' || data.beta_integrations === true,
                 maintenance_mode: data.maintenance_mode === 'true' || data.maintenance_mode === true,
-                api_throttle_limit: parseInt(data.api_throttle_limit || 1200, 10)
+                api_throttle_limit: parseInt(data.api_throttle_limit || 1200, 10),
+                default_trial_days: parseInt(data.default_trial_days || 15, 10)
             });
         } catch (err) {
             console.error("Configuration hydration failure:", err);
@@ -104,7 +106,8 @@ const AdminSettings = () => {
                 instant_invoicing: String(configToSave.instant_invoicing),
                 beta_integrations: String(configToSave.beta_integrations),
                 maintenance_mode: String(configToSave.maintenance_mode),
-                api_throttle_limit: String(configToSave.api_throttle_limit)
+                api_throttle_limit: String(configToSave.api_throttle_limit),
+                default_trial_days: String(configToSave.default_trial_days || 15)
             };
             
             await adminService.savePlatformConfig(payload);
@@ -376,6 +379,42 @@ const AdminSettings = () => {
                                             <input type="checkbox" checked={features.beta_integrations} onChange={() => toggleFeature('beta_integrations')} />
                                             <span className="slider"></span>
                                         </label>
+                                    </div>
+
+                                    <div className="setting-row" style={{ alignItems: 'center' }}>
+                                        <div>
+                                            <h4 style={{ fontSize: '0.95rem', fontWeight: '800', color: '#1E293B', margin: 0, display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                                                <Clock size={16} color="#4F46E5" /> New Account Trial Period
+                                            </h4>
+                                            <p style={{ fontSize: '0.82rem', color: '#64748B', margin: '2px 0 0 0' }}>
+                                                Default free trial duration (in days) granted to new business accounts on signup (e.g. 7, 15, 30 days).
+                                            </p>
+                                        </div>
+                                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                                            <input 
+                                                type="number"
+                                                min="1"
+                                                max="365"
+                                                value={features.default_trial_days}
+                                                onChange={(e) => {
+                                                    const val = Math.max(1, parseInt(e.target.value, 10) || 1);
+                                                    setFeatures(prev => ({ ...prev, default_trial_days: val }));
+                                                }}
+                                                style={{
+                                                    width: '85px',
+                                                    padding: '0.45rem 0.65rem',
+                                                    borderRadius: '8px',
+                                                    border: '1.5px solid #CBD5E1',
+                                                    fontWeight: '800',
+                                                    fontSize: '0.95rem',
+                                                    color: '#1E293B',
+                                                    textAlign: 'center',
+                                                    backgroundColor: '#FFFFFF',
+                                                    outline: 'none'
+                                                }}
+                                            />
+                                            <span style={{ fontSize: '0.85rem', fontWeight: '800', color: '#64748B' }}>Days</span>
+                                        </div>
                                     </div>
                                 </div>
 
