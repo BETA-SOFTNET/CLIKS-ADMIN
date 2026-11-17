@@ -225,30 +225,34 @@ export const AuthProvider = ({ children }) => {
 
     const ssoLogin = async (bnxToken, appType = null) => {
         let accessToken = bnxToken;
-        let newUser = {
-            id: 'sso-user',
-            name: 'Business User',
-            email: 'user@cliks.com',
-            role: 'business',
-            tier: 'Free Plan'
-        };
+        let newUser = null;
 
         try {
             const data = await authService.ssoLogin(bnxToken, appType);
             if (data?.accessToken) accessToken = data.accessToken;
             if (data?.user) newUser = data.user;
         } catch (err) {
+            console.warn('[SSO Notice] Admin backend SSO error:', err.message);
             try {
                 if (typeof bnxToken === 'string' && bnxToken.includes('.')) {
-                    const payloadBase64 = bnxToken.split('.')[1];
+                    const payloadBase64 = bnxToken.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
                     const decoded = JSON.parse(atob(payloadBase64));
-                    if (decoded.email) {
-                        newUser.email = decoded.email;
-                        newUser.name = decoded.name || decoded.username || decoded.email.split('@')[0];
+                    const email = decoded.email || decoded.user_email || (typeof decoded.sub === 'string' && decoded.sub.includes('@') ? decoded.sub : null);
+                    if (email) {
+                        newUser = {
+                            id: decoded.id || decoded.sub || 'admin-user',
+                            email: email.toLowerCase().trim(),
+                            name: decoded.name || decoded.username || email.split('@')[0],
+                            role: decoded.role || 'admin',
+                            tier: 'Free Plan'
+                        };
                     }
-                    if (decoded.role) newUser.role = decoded.role;
                 }
             } catch (e) {}
+        }
+
+        if (!newUser || !newUser.email || newUser.email === 'user@cliks.com') {
+            throw new Error('Authentication failed: Could not verify admin user identity.');
         }
 
         // Clear all previous local storage keys before logging in a new user
