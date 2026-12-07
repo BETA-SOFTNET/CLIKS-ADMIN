@@ -35,7 +35,8 @@ const AdminSettings = () => {
         beta_integrations: false,
         maintenance_mode: false,
         api_throttle_limit: 1200,
-        default_trial_days: 15
+        default_trial_days: 15,
+        trial_enabled: true
     });
 
     // Broadcast state
@@ -59,7 +60,8 @@ const AdminSettings = () => {
                 beta_integrations: data.beta_integrations === 'true' || data.beta_integrations === true,
                 maintenance_mode: data.maintenance_mode === 'true' || data.maintenance_mode === true,
                 api_throttle_limit: parseInt(data.api_throttle_limit || 1200, 10),
-                default_trial_days: parseInt(data.default_trial_days || 15, 10)
+                default_trial_days: parseInt(data.default_trial_days || 15, 10),
+                trial_enabled: data.trial_enabled === undefined ? true : (data.trial_enabled === 'true' || data.trial_enabled === true)
             });
         } catch (err) {
             console.error("Configuration hydration failure:", err);
@@ -107,7 +109,8 @@ const AdminSettings = () => {
                 beta_integrations: String(configToSave.beta_integrations),
                 maintenance_mode: String(configToSave.maintenance_mode),
                 api_throttle_limit: String(configToSave.api_throttle_limit),
-                default_trial_days: String(configToSave.default_trial_days || 15)
+                default_trial_days: String(configToSave.default_trial_days || 15),
+                trial_enabled: String(configToSave.trial_enabled !== false)
             };
             
             await adminService.savePlatformConfig(payload);
@@ -387,17 +390,22 @@ const AdminSettings = () => {
                                                 <Clock size={16} color="#4F46E5" /> New Account Trial Period
                                             </h4>
                                             <p style={{ fontSize: '0.82rem', color: '#64748B', margin: '2px 0 0 0' }}>
-                                                Default free trial duration (in days) granted to new business accounts on signup (e.g. 7, 15, 30 days).
+                                                Enable or configure the free full-feature trial duration (in days). Expired trials automatically transition to Free Plan.
                                             </p>
                                         </div>
-                                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
+                                            <label className="switch" title="Enable / Disable Trial Period">
+                                                <input type="checkbox" checked={features.trial_enabled} onChange={() => toggleFeature('trial_enabled')} />
+                                                <span className="slider"></span>
+                                            </label>
                                             <input 
                                                 type="number"
                                                 min="1"
                                                 max="365"
+                                                disabled={!features.trial_enabled}
                                                 value={features.default_trial_days}
                                                 onChange={(e) => {
-                                                    const val = Math.max(1, parseInt(e.target.value, 10) || 1);
+                                                    const val = Math.max(1, Math.min(365, parseInt(e.target.value, 10) || 1));
                                                     setFeatures(prev => ({ ...prev, default_trial_days: val }));
                                                 }}
                                                 style={{
@@ -409,7 +417,8 @@ const AdminSettings = () => {
                                                     fontSize: '0.95rem',
                                                     color: '#1E293B',
                                                     textAlign: 'center',
-                                                    backgroundColor: '#FFFFFF',
+                                                    backgroundColor: features.trial_enabled ? '#FFFFFF' : '#F1F5F9',
+                                                    opacity: features.trial_enabled ? 1 : 0.6,
                                                     outline: 'none'
                                                 }}
                                             />
