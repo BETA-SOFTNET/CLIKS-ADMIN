@@ -2,7 +2,7 @@ name: Deploy to Production
 
 on:
   push:
-    branches: [main]
+    branches: [production]
   workflow_dispatch:
 
 jobs:
@@ -12,6 +12,7 @@ jobs:
     steps:
       - name: Trigger Coolify deployment
         run: |
-          curl --fail --silent --show-error \
+          curl --fail-with-body --silent --show-error \
+            --request POST \
             --header "Authorization: Bearer ${{ secrets.COOLIFY_ADMIN_BUS_FE_PROD_TOKEN }}" \
             "${{ secrets.COOLIFY_ADMIN_BUS_FE_PROD_URL }}/api/v1/deploy?uuid=${{ secrets.COOLIFY_ADMIN_BUS_FE_PROD_UUID }}&force=false"
