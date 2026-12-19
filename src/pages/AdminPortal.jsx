@@ -1074,7 +1074,7 @@ export default function AdminPortal() {
                     <div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                             <h1 style={{ fontSize: '1.1rem', fontWeight: '850', margin: 0, letterSpacing: '-0.01em' }}>
-                                Master Admin Console
+                                Master Admin Console sridharan
                             </h1>
                             <span style={{
                                 display: 'inline-flex',
